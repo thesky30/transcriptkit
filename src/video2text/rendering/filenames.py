@@ -1,6 +1,3 @@
-import re
-
-
 WINDOWS_RESERVED_NAMES = {
     "con",
     "prn",
@@ -31,4 +28,3 @@ def slugify_title(title: str) -> str:
 def build_output_filename(title: str, language: str = "en") -> str:
     suffix = "zh" if language.lower().startswith("zh") else "en"
     return f"{slugify_title(title)}.{suffix}.md"
-

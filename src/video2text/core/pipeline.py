@@ -1,0 +1,52 @@
+from pathlib import Path
+
+from video2text.core.errors import MediaProcessingError, RecoveryHint
+from video2text.media.ffmpeg import probe_duration
+from video2text.media.normalizer import normalize_audio
+from video2text.rendering.filenames import build_output_filename
+from video2text.rendering.markdown import render_non_earnings_markdown
+from video2text.structuring.non_earnings import build_non_earnings_document
+from video2text.transcription.base import Transcriber
+from video2text.transcription.openai_transcriber import OpenAITranscriber
+
+
+def run_media_file_pipeline(
+    input_path: Path,
+    output_dir: Path,
+    *,
+    transcriber: Transcriber | None = None,
+) -> Path:
+    source_path = input_path.expanduser().resolve()
+    if not source_path.exists():
+        raise MediaProcessingError(
+            "Media file does not exist.",
+            technical_detail=str(source_path),
+            recovery=RecoveryHint(message="Choose an existing audio or video file.", action="choose_file"),
+        )
+    if not source_path.is_file():
+        raise MediaProcessingError(
+            "Media input is not a file.",
+            technical_detail=str(source_path),
+            recovery=RecoveryHint(message="Choose an audio or video file.", action="choose_file"),
+        )
+
+    output_dir = output_dir.expanduser().resolve()
+    work_dir = output_dir / "_work"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    duration_seconds = probe_duration(source_path)
+    audio_path = normalize_audio(source_path, work_dir)
+    transcript = (transcriber or OpenAITranscriber()).transcribe(audio_path)
+    document = build_non_earnings_document(
+        transcript=transcript,
+        input_path=source_path,
+        duration_seconds=duration_seconds,
+    )
+    rendered = render_non_earnings_markdown(document)
+
+    output_path = output_dir / build_output_filename(
+        document.metadata.title,
+        document.metadata.language,
+    )
+    output_path.write_text(rendered, encoding="utf-8")
+    return output_path

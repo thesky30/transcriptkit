@@ -1,0 +1,41 @@
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from video2text.app.cli import app
+from video2text.core.errors import MediaProcessingError, RecoveryHint
+
+
+runner = CliRunner()
+
+
+def test_media_file_command_prints_output_path(monkeypatch, tmp_path):
+    expected = tmp_path / "out" / "sample.en.md"
+
+    def fake_pipeline(path, output_dir):
+        assert path == Path("sample.mp4")
+        assert output_dir == tmp_path / "out"
+        return expected
+
+    monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
+
+    result = runner.invoke(app, ["media-file", "sample.mp4", "--output-dir", str(tmp_path / "out")])
+
+    assert result.exit_code == 0
+    assert str(expected) in result.stdout
+
+
+def test_media_file_command_prints_recovery_hint(monkeypatch):
+    def fake_pipeline(path, output_dir):
+        raise MediaProcessingError(
+            "Media file does not exist.",
+            recovery=RecoveryHint(message="Choose an existing audio or video file.", action="choose_file"),
+        )
+
+    monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
+
+    result = runner.invoke(app, ["media-file", "missing.mp4"])
+
+    assert result.exit_code == 1
+    assert "Error: Media file does not exist." in result.stderr
+    assert "Hint: Choose an existing audio or video file." in result.stderr
