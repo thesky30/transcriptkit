@@ -67,7 +67,12 @@ def podcast_url(
     ),
 ) -> None:
     try:
-        output = run_podcast_url_pipeline(url, output_dir, language_option=language_output)
+        output = run_podcast_url_pipeline(
+            url,
+            output_dir,
+            language_option=language_output,
+            use_cloud_asr=True,
+        )
     except Video2TextError as exc:
         _exit_with_error(exc)
 

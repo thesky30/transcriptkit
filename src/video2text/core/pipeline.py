@@ -9,9 +9,11 @@ from video2text.media.normalizer import normalize_audio
 from video2text.sources.podcast_links import PodcastLinkResolver
 from video2text.sources.podcast_rss import HttpEnclosureDownloader, PodcastRssResolver
 from video2text.sources.url_downloader import MediaDownloader, YtDlpMediaDownloader
+from video2text.structuring.deepseek_structurer import DeepSeekNonEarningsStructurer
 from video2text.structuring.non_earnings import build_non_earnings_document
 from video2text.transcription.base import Transcriber
 from video2text.transcription.openai_transcriber import OpenAITranscriber
+from video2text.transcription.volcengine_asr import VolcengineSeedAsrTranscriber
 from video2text.translation.base import Translator
 
 
@@ -98,12 +100,35 @@ def run_podcast_url_pipeline(
     resolver: PodcastRssResolver | None = None,
     downloader: HttpEnclosureDownloader | None = None,
     transcriber: Transcriber | None = None,
+    url_transcriber: object | None = None,
+    structurer: object | None = None,
+    use_cloud_asr: bool = True,
     language_option: LanguageOption | str = LanguageOption.ORIGINAL,
     translator: Translator | None = None,
 ) -> RenderedOutput:
     output_dir = output_dir.expanduser().resolve()
     feed = (link_resolver or PodcastLinkResolver()).resolve(url)
     episode = (resolver or PodcastRssResolver()).resolve_latest(feed.feed_url)
+    if use_cloud_asr and downloader is None and transcriber is None:
+        cloud_transcriber = url_transcriber or VolcengineSeedAsrTranscriber()
+        cloud_structurer = structurer or DeepSeekNonEarningsStructurer()
+        transcript = cloud_transcriber.transcribe_url(episode.enclosure_url)
+        input_name = Path(episode.enclosure_url.split("?", 1)[0]).name or "podcast-audio.mp3"
+        document = cloud_structurer.structure(
+            transcript=transcript,
+            input_path=Path(input_name),
+            title=episode.title,
+            platform="podcast_rss",
+            source_type="podcast_rss",
+            source_url=episode.source_url,
+        )
+        return write_non_earnings_outputs(
+            document,
+            output_dir,
+            language_option=language_option,
+            translator=translator,
+        )
+
     downloaded = (downloader or HttpEnclosureDownloader()).download(episode, output_dir / "_downloads")
     return run_media_file_pipeline(
         downloaded.path,

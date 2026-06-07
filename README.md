@@ -37,8 +37,14 @@ chapter-level timestamps, and the complete transcript.
 and Bilibili when the link is accessible from the current network environment.
 
 `podcast-url` accepts a direct podcast RSS feed URL, Apple Podcasts show URL, or a podcast
-page that exposes an RSS `<link rel="alternate">`. Spotify show pages do not expose RSS, so use
-the publisher's RSS feed when available.
+page that exposes an RSS `<link rel="alternate">`. It uses the RSS enclosure URL with
+Volcengine Seed ASR 2.0 (`volc.seedasr.auc`) and DeepSeek structuring by default. Spotify show
+pages do not expose RSS, so use the publisher's RSS feed when available.
+
+Required cloud credentials:
+
+- `VOLCENGINE_ASR_API_KEY`, or legacy `VOLCENGINE_ASR_APP_KEY` plus `VOLCENGINE_ASR_ACCESS_KEY`
+- `DEEPSEEK_API_KEY`
 
 `--language-output` can be `original`, `zh`, or `both`. Chinese output is written as a separate
 `.zh.md` file.

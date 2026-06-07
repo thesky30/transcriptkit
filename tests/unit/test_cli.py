@@ -66,10 +66,11 @@ def test_media_url_command_prints_output_path(monkeypatch, tmp_path):
 def test_podcast_url_command_prints_output_path(monkeypatch, tmp_path):
     expected = tmp_path / "out" / "episode-one.en.md"
 
-    def fake_pipeline(url, output_dir, language_option="original"):
+    def fake_pipeline(url, output_dir, language_option="original", use_cloud_asr=True):
         assert url == "https://example.com/feed.xml"
         assert output_dir == tmp_path / "out"
         assert language_option == "original"
+        assert use_cloud_asr is True
         return RenderedOutput(primary_file=expected)
 
     monkeypatch.setattr("video2text.app.cli.run_podcast_url_pipeline", fake_pipeline)

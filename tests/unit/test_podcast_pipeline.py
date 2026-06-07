@@ -50,6 +50,22 @@ class FakeTranscriber:
         return Transcript(text="Podcast transcript.", language="en")
 
 
+class FakeUrlTranscriber:
+    def __init__(self):
+        self.urls: list[str] = []
+
+    def transcribe_url(self, audio_url: str) -> Transcript:
+        self.urls.append(audio_url)
+        return Transcript(text="云端转写。", language="zh")
+
+
+class FakeStructurer:
+    def structure(self, **kwargs):
+        from video2text.structuring.non_earnings import build_non_earnings_document
+
+        return build_non_earnings_document(**kwargs)
+
+
 def test_run_podcast_url_pipeline_resolves_downloads_and_renders_metadata(tmp_path, monkeypatch):
     media_path = tmp_path / "downloads" / "episode-one.mp3"
     output_dir = tmp_path / "out"
@@ -108,3 +124,22 @@ def test_run_podcast_url_pipeline_accepts_platform_page_url(tmp_path, monkeypatc
     assert output.primary_file.name == "episode-one.en.md"
     assert "- Source Platform: podcast_rss" in rendered
     assert "- Source URL: https://example.com/feed.xml" in rendered
+
+
+def test_run_podcast_url_pipeline_defaults_to_cloud_asr_and_deepseek_shape(tmp_path):
+    output_dir = tmp_path / "out"
+    url_transcriber = FakeUrlTranscriber()
+
+    output = run_podcast_url_pipeline(
+        "https://example.com/feed.xml",
+        output_dir,
+        resolver=FakeResolver(),
+        url_transcriber=url_transcriber,
+        structurer=FakeStructurer(),
+    )
+
+    assert url_transcriber.urls == ["https://cdn.example.com/episode-one.mp3"]
+    assert output.primary_file.name == "episode-one.zh.md"
+    rendered = output.primary_file.read_text(encoding="utf-8")
+    assert rendered.startswith("# Episode One\n")
+    assert "云端转写。" in rendered
