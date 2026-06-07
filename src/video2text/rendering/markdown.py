@@ -15,11 +15,10 @@ def render_non_earnings_markdown(document: NonEarningsDocument) -> str:
             loader=FileSystemLoader(TEMPLATE_DIR),
             undefined=StrictUndefined,
             autoescape=False,
-            trim_blocks=False,
+            trim_blocks=True,
             lstrip_blocks=True,
         )
         template = env.get_template("non_earnings.md.j2")
         return template.render(doc=document).strip() + "\n"
     except Exception as exc:
         raise RenderingError("Unable to render Non-Earnings Markdown.", technical_detail=str(exc)) from exc
-

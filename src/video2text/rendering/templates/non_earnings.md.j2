@@ -5,7 +5,7 @@
 - Title: {{ doc.metadata.title }}
 - Source Platform: {{ doc.metadata.platform }}
 - Original File: {{ doc.metadata.original_path }}
-- Duration: {% if doc.metadata.duration_seconds is not none %}{{ "%.1f"|format(doc.metadata.duration_seconds) }} seconds{% endif %}
+- Duration: {{ "%.1f seconds"|format(doc.metadata.duration_seconds) if doc.metadata.duration_seconds is not none else "Unknown" }}
 - Language: {{ doc.metadata.language }}
 - Content Type: {{ doc.metadata.content_type }}
 
@@ -21,58 +21,71 @@
 
 ### Key Takeaways
 
-{% for item in doc.summary_notes.key_takeaways %}
+{% for item in doc.summary_notes.key_takeaways -%}
 - {{ item }}
+{% else -%}
+- None identified.
 {% endfor %}
 
 ### Important Arguments and Evidence
 
-{% for item in doc.summary_notes.important_arguments %}
+{% for item in doc.summary_notes.important_arguments -%}
 - {{ item }}
+{% else -%}
+- None identified.
 {% endfor %}
 
 ### Examples / Stories / Cases
 
-{% for item in doc.summary_notes.examples %}
+{% for item in doc.summary_notes.examples -%}
 - {{ item }}
+{% else -%}
+- None identified.
 {% endfor %}
 
 ### Key Terms, People, Companies, Books, and Products
 
-{% for item in doc.summary_notes.entities %}
+{% for item in doc.summary_notes.entities -%}
 - {{ item }}
+{% else -%}
+- None identified.
 {% endfor %}
 
 ### Notable Quotes
 
-{% for item in doc.summary_notes.notable_quotes %}
+{% for item in doc.summary_notes.notable_quotes -%}
 - {{ item }}
+{% else -%}
+- None identified.
 {% endfor %}
 
 ### Open Questions / Unresolved Points
 
-{% for item in doc.summary_notes.open_questions %}
+{% for item in doc.summary_notes.open_questions -%}
 - {{ item }}
+{% else -%}
+- None identified.
 {% endfor %}
 
 ## Chapters
 
 {% for chapter in doc.chapters %}
-### {{ chapter.title }}{% if chapter.timestamp_range %} ({{ chapter.timestamp_range }}){% endif %}
+### {{ chapter.title }}{{ " (" ~ chapter.timestamp_range ~ ")" if chapter.timestamp_range else "" }}
 
 {{ chapter.summary }}
 
-{% for item in chapter.key_points %}
+{% for item in chapter.key_points -%}
 - {{ item }}
+{% else -%}
+- None identified.
 {% endfor %}
 
-{% endfor %}
+{% endfor -%}
 ## Full Transcript
 
 {% for chapter in doc.chapters %}
-### {{ chapter.title }}{% if chapter.timestamp_range %} ({{ chapter.timestamp_range }}){% endif %}
+### {{ chapter.title }}{{ " (" ~ chapter.timestamp_range ~ ")" if chapter.timestamp_range else "" }}
 
 {{ chapter.transcript }}
 
 {% endfor %}
-
