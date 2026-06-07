@@ -10,5 +10,8 @@ class InputType(StrEnum):
 
 
 class LanguageOption(StrEnum):
-    ORIGINAL_ONLY = "original_only"
+    ORIGINAL = "original"
+    ZH = "zh"
+    BOTH = "both"
+    ORIGINAL_ONLY = "original"
 

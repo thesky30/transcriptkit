@@ -32,3 +32,7 @@ class TranscriptionError(Video2TextError):
 class RenderingError(Video2TextError):
     pass
 
+
+class TranslationError(Video2TextError):
+    pass
+

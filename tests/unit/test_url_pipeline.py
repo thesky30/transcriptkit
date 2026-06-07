@@ -43,6 +43,8 @@ def test_run_media_url_pipeline_downloads_then_runs_media_file_pipeline(tmp_path
         source_platform="local_file",
         source_type="local_media",
         source_url=None,
+        language_option="original",
+        translator=None,
     ):
         assert input_path == downloaded_media
         assert output_dir_arg == output_dir
@@ -51,10 +53,14 @@ def test_run_media_url_pipeline_downloads_then_runs_media_file_pipeline(tmp_path
         assert source_platform == "media_url"
         assert source_type == "media_url"
         assert source_url == "https://example.com/watch"
+        assert language_option == "original"
+        assert translator is None
+        from video2text.core.models import RenderedOutput
+
         output = output_dir / "sample.en.md"
         output_dir.mkdir(parents=True, exist_ok=True)
         output.write_text("# sample\n", encoding="utf-8")
-        return output
+        return RenderedOutput(primary_file=output)
 
     monkeypatch.setattr("video2text.core.pipeline.run_media_file_pipeline", fake_media_file_pipeline)
 
@@ -65,7 +71,7 @@ def test_run_media_url_pipeline_downloads_then_runs_media_file_pipeline(tmp_path
         transcriber=FakeTranscriber(),
     )
 
-    assert output == output_dir / "sample.en.md"
+    assert output.primary_file == output_dir / "sample.en.md"
     assert downloader.calls == [("https://example.com/watch", output_dir.resolve() / "_downloads")]
 
 
@@ -91,8 +97,8 @@ def test_run_media_url_pipeline_uses_download_metadata_in_markdown(tmp_path, mon
         transcriber=FakeTranscriber(),
     )
 
-    rendered = output.read_text(encoding="utf-8")
-    assert output.name == "video-title.en.md"
+    rendered = output.primary_file.read_text(encoding="utf-8")
+    assert output.primary_file.name == "video-title.en.md"
     assert rendered.startswith("# Video Title\n")
     assert "- Source Platform: Youtube" in rendered
     assert "- Source URL: https://example.com/watch" in rendered

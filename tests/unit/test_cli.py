@@ -4,6 +4,7 @@ from typer.testing import CliRunner
 
 from video2text.app.cli import app
 from video2text.core.errors import MediaProcessingError, RecoveryHint
+from video2text.core.models import RenderedOutput
 
 
 runner = CliRunner()
@@ -12,10 +13,11 @@ runner = CliRunner()
 def test_media_file_command_prints_output_path(monkeypatch, tmp_path):
     expected = tmp_path / "out" / "sample.en.md"
 
-    def fake_pipeline(path, output_dir):
+    def fake_pipeline(path, output_dir, language_option="original"):
         assert path == Path("sample.mp4")
         assert output_dir == tmp_path / "out"
-        return expected
+        assert language_option == "original"
+        return RenderedOutput(primary_file=expected)
 
     monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
 
@@ -26,7 +28,7 @@ def test_media_file_command_prints_output_path(monkeypatch, tmp_path):
 
 
 def test_media_file_command_prints_recovery_hint(monkeypatch):
-    def fake_pipeline(path, output_dir):
+    def fake_pipeline(path, output_dir, language_option="original"):
         raise MediaProcessingError(
             "Media file does not exist.",
             recovery=RecoveryHint(message="Choose an existing audio or video file.", action="choose_file"),
@@ -44,10 +46,11 @@ def test_media_file_command_prints_recovery_hint(monkeypatch):
 def test_media_url_command_prints_output_path(monkeypatch, tmp_path):
     expected = tmp_path / "out" / "sample.en.md"
 
-    def fake_pipeline(url, output_dir):
+    def fake_pipeline(url, output_dir, language_option="original"):
         assert url == "https://example.com/watch"
         assert output_dir == tmp_path / "out"
-        return expected
+        assert language_option == "original"
+        return RenderedOutput(primary_file=expected)
 
     monkeypatch.setattr("video2text.app.cli.run_media_url_pipeline", fake_pipeline)
 
@@ -63,10 +66,11 @@ def test_media_url_command_prints_output_path(monkeypatch, tmp_path):
 def test_podcast_url_command_prints_output_path(monkeypatch, tmp_path):
     expected = tmp_path / "out" / "episode-one.en.md"
 
-    def fake_pipeline(url, output_dir):
+    def fake_pipeline(url, output_dir, language_option="original"):
         assert url == "https://example.com/feed.xml"
         assert output_dir == tmp_path / "out"
-        return expected
+        assert language_option == "original"
+        return RenderedOutput(primary_file=expected)
 
     monkeypatch.setattr("video2text.app.cli.run_podcast_url_pipeline", fake_pipeline)
 
@@ -77,3 +81,23 @@ def test_podcast_url_command_prints_output_path(monkeypatch, tmp_path):
 
     assert result.exit_code == 0
     assert str(expected) in result.stdout
+
+
+def test_media_file_command_accepts_language_output(monkeypatch, tmp_path):
+    expected = tmp_path / "out" / "sample.en.md"
+    zh_expected = tmp_path / "out" / "sample.zh.md"
+
+    def fake_pipeline(path, output_dir, language_option="original"):
+        assert language_option == "both"
+        return RenderedOutput(primary_file=expected, secondary_files=[zh_expected])
+
+    monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
+
+    result = runner.invoke(
+        app,
+        ["media-file", "sample.mp4", "--output-dir", str(tmp_path / "out"), "--language-output", "both"],
+    )
+
+    assert result.exit_code == 0
+    assert str(expected) in result.stdout
+    assert str(zh_expected) in result.stdout

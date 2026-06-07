@@ -2,7 +2,9 @@ from pathlib import Path
 
 import typer
 
+from video2text.core.enums import LanguageOption
 from video2text.core.errors import Video2TextError
+from video2text.core.models import RenderedOutput
 from video2text.core.pipeline import (
     run_media_file_pipeline,
     run_media_url_pipeline,
@@ -22,51 +24,66 @@ def main() -> None:
 def media_file(
     path: Path = typer.Argument(..., help="Local audio or video file."),
     output_dir: Path = typer.Option(Path("output"), "--output-dir", "-o", help="Output directory."),
+    language_output: LanguageOption = typer.Option(
+        LanguageOption.ORIGINAL,
+        "--language-output",
+        help="Output language: original, zh, or both.",
+    ),
 ) -> None:
     try:
-        output_path = run_media_file_pipeline(path, output_dir)
+        output = run_media_file_pipeline(path, output_dir, language_option=language_output)
     except Video2TextError as exc:
-        typer.echo(f"Error: {exc.message}", err=True)
-        if exc.recovery is not None:
-            typer.echo(f"Hint: {exc.recovery.message}", err=True)
-        if exc.technical_detail:
-            typer.echo(f"Detail: {exc.technical_detail}", err=True)
-        raise typer.Exit(code=1) from exc
+        _exit_with_error(exc)
 
-    typer.echo(str(output_path))
+    _echo_output(output)
 
 
 @app.command("media-url")
 def media_url(
     url: str = typer.Argument(..., help="Audio or video URL supported by yt-dlp."),
     output_dir: Path = typer.Option(Path("output"), "--output-dir", "-o", help="Output directory."),
+    language_output: LanguageOption = typer.Option(
+        LanguageOption.ORIGINAL,
+        "--language-output",
+        help="Output language: original, zh, or both.",
+    ),
 ) -> None:
     try:
-        output_path = run_media_url_pipeline(url, output_dir)
+        output = run_media_url_pipeline(url, output_dir, language_option=language_output)
     except Video2TextError as exc:
-        typer.echo(f"Error: {exc.message}", err=True)
-        if exc.recovery is not None:
-            typer.echo(f"Hint: {exc.recovery.message}", err=True)
-        if exc.technical_detail:
-            typer.echo(f"Detail: {exc.technical_detail}", err=True)
-        raise typer.Exit(code=1) from exc
+        _exit_with_error(exc)
 
-    typer.echo(str(output_path))
+    _echo_output(output)
 
 
 @app.command("podcast-url")
 def podcast_url(
-    url: str = typer.Argument(..., help="Podcast RSS feed URL."),
+    url: str = typer.Argument(..., help="Podcast RSS feed URL or supported podcast page URL."),
     output_dir: Path = typer.Option(Path("output"), "--output-dir", "-o", help="Output directory."),
+    language_output: LanguageOption = typer.Option(
+        LanguageOption.ORIGINAL,
+        "--language-output",
+        help="Output language: original, zh, or both.",
+    ),
 ) -> None:
     try:
-        output_path = run_podcast_url_pipeline(url, output_dir)
+        output = run_podcast_url_pipeline(url, output_dir, language_option=language_output)
     except Video2TextError as exc:
-        typer.echo(f"Error: {exc.message}", err=True)
-        if exc.recovery is not None:
-            typer.echo(f"Hint: {exc.recovery.message}", err=True)
-        if exc.technical_detail:
-            typer.echo(f"Detail: {exc.technical_detail}", err=True)
-        raise typer.Exit(code=1) from exc
+        _exit_with_error(exc)
 
-    typer.echo(str(output_path))
+    _echo_output(output)
+
+
+def _echo_output(output: RenderedOutput) -> None:
+    typer.echo(str(output.primary_file))
+    for path in output.secondary_files:
+        typer.echo(str(path))
+
+
+def _exit_with_error(exc: Video2TextError) -> None:
+    typer.echo(f"Error: {exc.message}", err=True)
+    if exc.recovery is not None:
+        typer.echo(f"Hint: {exc.recovery.message}", err=True)
+    if exc.technical_detail:
+        typer.echo(f"Detail: {exc.technical_detail}", err=True)
+    raise typer.Exit(code=1) from exc

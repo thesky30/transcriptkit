@@ -1,15 +1,18 @@
 from pathlib import Path
 
 from video2text.core.errors import MediaProcessingError, RecoveryHint
+from video2text.core.enums import LanguageOption
+from video2text.core.models import RenderedOutput
+from video2text.core.outputs import write_non_earnings_outputs
 from video2text.media.ffmpeg import probe_duration
 from video2text.media.normalizer import normalize_audio
-from video2text.rendering.filenames import build_output_filename
-from video2text.rendering.markdown import render_non_earnings_markdown
+from video2text.sources.podcast_links import PodcastLinkResolver
 from video2text.sources.podcast_rss import HttpEnclosureDownloader, PodcastRssResolver
 from video2text.sources.url_downloader import MediaDownloader, YtDlpMediaDownloader
 from video2text.structuring.non_earnings import build_non_earnings_document
 from video2text.transcription.base import Transcriber
 from video2text.transcription.openai_transcriber import OpenAITranscriber
+from video2text.translation.base import Translator
 
 
 def run_media_file_pipeline(
@@ -21,7 +24,9 @@ def run_media_file_pipeline(
     source_platform: str = "local_file",
     source_type: str = "local_media",
     source_url: str | None = None,
-) -> Path:
+    language_option: LanguageOption | str = LanguageOption.ORIGINAL,
+    translator: Translator | None = None,
+) -> RenderedOutput:
     source_path = input_path.expanduser().resolve()
     if not source_path.exists():
         raise MediaProcessingError(
@@ -52,14 +57,12 @@ def run_media_file_pipeline(
         source_type=source_type,
         source_url=source_url,
     )
-    rendered = render_non_earnings_markdown(document)
-
-    output_path = output_dir / build_output_filename(
-        document.metadata.title,
-        document.metadata.language,
+    return write_non_earnings_outputs(
+        document,
+        output_dir,
+        language_option=language_option,
+        translator=translator,
     )
-    output_path.write_text(rendered, encoding="utf-8")
-    return output_path
 
 
 def run_media_url_pipeline(
@@ -68,7 +71,9 @@ def run_media_url_pipeline(
     *,
     downloader: MediaDownloader | None = None,
     transcriber: Transcriber | None = None,
-) -> Path:
+    language_option: LanguageOption | str = LanguageOption.ORIGINAL,
+    translator: Translator | None = None,
+) -> RenderedOutput:
     output_dir = output_dir.expanduser().resolve()
     downloaded = (downloader or YtDlpMediaDownloader()).download(url, output_dir / "_downloads")
     media_path = downloaded.path if hasattr(downloaded, "path") else Path(downloaded)
@@ -80,6 +85,8 @@ def run_media_url_pipeline(
         source_platform=getattr(downloaded, "platform", None) or "media_url",
         source_type="media_url",
         source_url=getattr(downloaded, "source_url", None) or url,
+        language_option=language_option,
+        translator=translator,
     )
 
 
@@ -87,12 +94,16 @@ def run_podcast_url_pipeline(
     url: str,
     output_dir: Path,
     *,
+    link_resolver: PodcastLinkResolver | None = None,
     resolver: PodcastRssResolver | None = None,
     downloader: HttpEnclosureDownloader | None = None,
     transcriber: Transcriber | None = None,
-) -> Path:
+    language_option: LanguageOption | str = LanguageOption.ORIGINAL,
+    translator: Translator | None = None,
+) -> RenderedOutput:
     output_dir = output_dir.expanduser().resolve()
-    episode = (resolver or PodcastRssResolver()).resolve_latest(url)
+    feed = (link_resolver or PodcastLinkResolver()).resolve(url)
+    episode = (resolver or PodcastRssResolver()).resolve_latest(feed.feed_url)
     downloaded = (downloader or HttpEnclosureDownloader()).download(episode, output_dir / "_downloads")
     return run_media_file_pipeline(
         downloaded.path,
@@ -102,4 +113,6 @@ def run_podcast_url_pipeline(
         source_platform=downloaded.platform or "podcast_rss",
         source_type="podcast_rss",
         source_url=downloaded.source_url or url,
+        language_option=language_option,
+        translator=translator,
     )
