@@ -3,7 +3,11 @@ from pathlib import Path
 import typer
 
 from video2text.core.errors import Video2TextError
-from video2text.core.pipeline import run_media_file_pipeline, run_media_url_pipeline
+from video2text.core.pipeline import (
+    run_media_file_pipeline,
+    run_media_url_pipeline,
+    run_podcast_url_pipeline,
+)
 
 
 app = typer.Typer(help="Convert media files into structured transcript reports.")
@@ -39,6 +43,24 @@ def media_url(
 ) -> None:
     try:
         output_path = run_media_url_pipeline(url, output_dir)
+    except Video2TextError as exc:
+        typer.echo(f"Error: {exc.message}", err=True)
+        if exc.recovery is not None:
+            typer.echo(f"Hint: {exc.recovery.message}", err=True)
+        if exc.technical_detail:
+            typer.echo(f"Detail: {exc.technical_detail}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    typer.echo(str(output_path))
+
+
+@app.command("podcast-url")
+def podcast_url(
+    url: str = typer.Argument(..., help="Podcast RSS feed URL."),
+    output_dir: Path = typer.Option(Path("output"), "--output-dir", "-o", help="Output directory."),
+) -> None:
+    try:
+        output_path = run_podcast_url_pipeline(url, output_dir)
     except Video2TextError as exc:
         typer.echo(f"Error: {exc.message}", err=True)
         if exc.recovery is not None:

@@ -5,6 +5,7 @@ from video2text.media.ffmpeg import probe_duration
 from video2text.media.normalizer import normalize_audio
 from video2text.rendering.filenames import build_output_filename
 from video2text.rendering.markdown import render_non_earnings_markdown
+from video2text.sources.podcast_rss import HttpEnclosureDownloader, PodcastRssResolver
 from video2text.sources.url_downloader import MediaDownloader, YtDlpMediaDownloader
 from video2text.structuring.non_earnings import build_non_earnings_document
 from video2text.transcription.base import Transcriber
@@ -79,4 +80,26 @@ def run_media_url_pipeline(
         source_platform=getattr(downloaded, "platform", None) or "media_url",
         source_type="media_url",
         source_url=getattr(downloaded, "source_url", None) or url,
+    )
+
+
+def run_podcast_url_pipeline(
+    url: str,
+    output_dir: Path,
+    *,
+    resolver: PodcastRssResolver | None = None,
+    downloader: HttpEnclosureDownloader | None = None,
+    transcriber: Transcriber | None = None,
+) -> Path:
+    output_dir = output_dir.expanduser().resolve()
+    episode = (resolver or PodcastRssResolver()).resolve_latest(url)
+    downloaded = (downloader or HttpEnclosureDownloader()).download(episode, output_dir / "_downloads")
+    return run_media_file_pipeline(
+        downloaded.path,
+        output_dir,
+        transcriber=transcriber,
+        source_title=downloaded.title,
+        source_platform=downloaded.platform or "podcast_rss",
+        source_type="podcast_rss",
+        source_url=downloaded.source_url or url,
     )

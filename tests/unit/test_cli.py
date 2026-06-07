@@ -58,3 +58,22 @@ def test_media_url_command_prints_output_path(monkeypatch, tmp_path):
 
     assert result.exit_code == 0
     assert str(expected) in result.stdout
+
+
+def test_podcast_url_command_prints_output_path(monkeypatch, tmp_path):
+    expected = tmp_path / "out" / "episode-one.en.md"
+
+    def fake_pipeline(url, output_dir):
+        assert url == "https://example.com/feed.xml"
+        assert output_dir == tmp_path / "out"
+        return expected
+
+    monkeypatch.setattr("video2text.app.cli.run_podcast_url_pipeline", fake_pipeline)
+
+    result = runner.invoke(
+        app,
+        ["podcast-url", "https://example.com/feed.xml", "--output-dir", str(tmp_path / "out")],
+    )
+
+    assert result.exit_code == 0
+    assert str(expected) in result.stdout

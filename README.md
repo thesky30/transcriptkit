@@ -25,6 +25,7 @@ On Windows, install ffmpeg and make sure `ffmpeg` and `ffprobe` are available in
 python -m pip install -e ".[dev]"
 video2text media-file "path\to\audio-or-video.mp4" --output-dir output
 video2text media-url "https://www.youtube.com/watch?v=..." --output-dir output
+video2text podcast-url "https://example.com/feed.xml" --output-dir output
 ```
 
 The output is a Markdown file that includes cover metadata, a combined summary/notes section,
@@ -32,6 +33,9 @@ chapter-level timestamps, and the complete transcript.
 
 `media-url` uses yt-dlp, so it can support many public audio/video sites, including YouTube
 and Bilibili when the link is accessible from the current network environment.
+
+`podcast-url` accepts a direct podcast RSS feed URL, picks the first episode with an audio
+enclosure, downloads the audio, and sends it through the same transcription pipeline.
 
 ## Development
 
