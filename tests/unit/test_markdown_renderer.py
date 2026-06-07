@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from video2text.core.models import Transcript
+from video2text.core.models import MediaMetadata, NonEarningsDocument, SummaryNotes, Transcript
 from video2text.rendering.markdown import render_non_earnings_markdown
 from video2text.structuring.non_earnings import build_non_earnings_document
 
@@ -93,3 +93,22 @@ First idea.
 
 First idea. More detail.
 """
+
+
+def test_render_non_earnings_markdown_includes_source_url_when_present():
+    document = NonEarningsDocument(
+        metadata=MediaMetadata(
+            original_path=Path("downloaded.mp4"),
+            title="Video Title",
+            platform="Youtube",
+            source_url="https://example.com/watch",
+        ),
+        summary_notes=SummaryNotes(one_sentence_summary="Summary.", core_theme="Summary."),
+        chapters=[],
+        full_transcript="",
+    )
+
+    rendered = render_non_earnings_markdown(document)
+
+    assert "- Source Platform: Youtube" in rendered
+    assert "- Source URL: https://example.com/watch" in rendered

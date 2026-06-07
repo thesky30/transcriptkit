@@ -16,6 +16,10 @@ def run_media_file_pipeline(
     output_dir: Path,
     *,
     transcriber: Transcriber | None = None,
+    source_title: str | None = None,
+    source_platform: str = "local_file",
+    source_type: str = "local_media",
+    source_url: str | None = None,
 ) -> Path:
     source_path = input_path.expanduser().resolve()
     if not source_path.exists():
@@ -42,6 +46,10 @@ def run_media_file_pipeline(
         transcript=transcript,
         input_path=source_path,
         duration_seconds=duration_seconds,
+        title=source_title,
+        platform=source_platform,
+        source_type=source_type,
+        source_url=source_url,
     )
     rendered = render_non_earnings_markdown(document)
 
@@ -63,4 +71,12 @@ def run_media_url_pipeline(
     output_dir = output_dir.expanduser().resolve()
     downloaded = (downloader or YtDlpMediaDownloader()).download(url, output_dir / "_downloads")
     media_path = downloaded.path if hasattr(downloaded, "path") else Path(downloaded)
-    return run_media_file_pipeline(media_path, output_dir, transcriber=transcriber)
+    return run_media_file_pipeline(
+        media_path,
+        output_dir,
+        transcriber=transcriber,
+        source_title=getattr(downloaded, "title", None),
+        source_platform=getattr(downloaded, "platform", None) or "media_url",
+        source_type="media_url",
+        source_url=getattr(downloaded, "source_url", None) or url,
+    )

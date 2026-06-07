@@ -16,6 +16,7 @@ class MediaMetadata(BaseModel):
     mode: SourceMode = SourceMode.NON_EARNINGS
     source_type: str = "local_media"
     platform: str = "local_file"
+    source_url: str | None = None
     original_path: Path
     title: str
     creator: str | None = None

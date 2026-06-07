@@ -15,8 +15,12 @@ def build_non_earnings_document(
     transcript: Transcript,
     input_path: Path,
     duration_seconds: float | None = None,
+    title: str | None = None,
+    platform: str = "local_file",
+    source_type: str = "local_media",
+    source_url: str | None = None,
 ) -> NonEarningsDocument:
-    title = input_path.stem
+    document_title = title or input_path.stem
     chunks = _chunk_transcript(transcript.text)
     chapters = [
         Chapter(
@@ -33,10 +37,13 @@ def build_non_earnings_document(
     return NonEarningsDocument(
         metadata=MediaMetadata(
             original_path=input_path,
-            title=title,
+            title=document_title,
             duration_seconds=duration_seconds,
             language=transcript.language,
             content_type=_content_type(input_path),
+            platform=platform,
+            source_type=source_type,
+            source_url=source_url,
         ),
         summary_notes=SummaryNotes(
             one_sentence_summary=first_summary,

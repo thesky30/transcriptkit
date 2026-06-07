@@ -4,6 +4,9 @@
 
 - Title: {{ doc.metadata.title }}
 - Source Platform: {{ doc.metadata.platform }}
+{% if doc.metadata.source_url -%}
+- Source URL: {{ doc.metadata.source_url }}
+{% endif -%}
 - Original File: {{ doc.metadata.original_path }}
 - Duration: {{ "%.1f seconds"|format(doc.metadata.duration_seconds) if doc.metadata.duration_seconds is not none else "Unknown" }}
 - Language: {{ doc.metadata.language }}
