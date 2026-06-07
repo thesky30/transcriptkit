@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from video2text.core.errors import MediaProcessingError
-from video2text.sources.url_downloader import YtDlpMediaDownloader
+from transcriptkit.core.errors import MediaProcessingError
+from transcriptkit.sources.url_downloader import YtDlpMediaDownloader
 
 
 class FakeYdl:

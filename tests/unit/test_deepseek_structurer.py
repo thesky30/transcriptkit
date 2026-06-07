@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from video2text.core.errors import RenderingError
-from video2text.core.models import Transcript
-from video2text.structuring.deepseek_structurer import DeepSeekNonEarningsStructurer
+from transcriptkit.core.errors import RenderingError
+from transcriptkit.core.models import Transcript
+from transcriptkit.structuring.deepseek_structurer import DeepSeekNonEarningsStructurer
 
 
 class FakeCompletions:

@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from video2text.core.errors import TranscriptionError
-from video2text.transcription.openai_transcriber import (
+from transcriptkit.core.errors import TranscriptionError
+from transcriptkit.transcription.openai_transcriber import (
     MAX_TRANSCRIPTION_UPLOAD_BYTES,
     OpenAITranscriber,
 )

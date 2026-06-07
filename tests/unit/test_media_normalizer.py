@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from video2text.core.errors import MediaProcessingError
-from video2text.media.ffmpeg import probe_duration, run_ffmpeg_normalize
-from video2text.media.normalizer import normalize_audio
+from transcriptkit.core.errors import MediaProcessingError
+from transcriptkit.media.ffmpeg import probe_duration, run_ffmpeg_normalize
+from transcriptkit.media.normalizer import normalize_audio
 
 
 def test_probe_duration_parses_ffprobe_json(tmp_path, monkeypatch):
@@ -44,7 +44,7 @@ def test_normalize_audio_writes_expected_output_path(tmp_path, monkeypatch):
         assert input_path == media
         output_path.write_bytes(b"mp3")
 
-    monkeypatch.setattr("video2text.media.normalizer.run_ffmpeg_normalize", fake_run_ffmpeg)
+    monkeypatch.setattr("transcriptkit.media.normalizer.run_ffmpeg_normalize", fake_run_ffmpeg)
 
     output = normalize_audio(media, tmp_path / "work")
 

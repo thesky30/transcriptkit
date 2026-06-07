@@ -1,5 +1,5 @@
 [project]
-name = "video2text"
+name = "transcriptkit"
 version = "0.1.0"
 description = "Convert media files into structured transcript reports."
 requires-python = ">=3.11"
@@ -19,7 +19,7 @@ dev = [
 ]
 
 [project.scripts]
-video2text = "video2text.app.cli:app"
+transcriptkit = "transcriptkit.app.cli:app"
 
 [build-system]
 requires = ["hatchling"]

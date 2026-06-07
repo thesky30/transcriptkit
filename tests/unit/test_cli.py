@@ -2,9 +2,9 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from video2text.app.cli import app
-from video2text.core.errors import MediaProcessingError, RecoveryHint
-from video2text.core.models import RenderedOutput
+from transcriptkit.app.cli import app
+from transcriptkit.core.errors import MediaProcessingError, RecoveryHint
+from transcriptkit.core.models import RenderedOutput
 
 
 runner = CliRunner()
@@ -20,7 +20,7 @@ def test_media_file_command_prints_output_path(monkeypatch, tmp_path):
         assert use_cloud_asr is True
         return RenderedOutput(primary_file=expected)
 
-    monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
+    monkeypatch.setattr("transcriptkit.app.cli.run_media_file_pipeline", fake_pipeline)
 
     result = runner.invoke(app, ["media-file", "sample.mp4", "--output-dir", str(tmp_path / "out")])
 
@@ -35,7 +35,7 @@ def test_media_file_command_prints_recovery_hint(monkeypatch):
             recovery=RecoveryHint(message="Choose an existing audio or video file.", action="choose_file"),
         )
 
-    monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
+    monkeypatch.setattr("transcriptkit.app.cli.run_media_file_pipeline", fake_pipeline)
 
     result = runner.invoke(app, ["media-file", "missing.mp4"])
 
@@ -54,7 +54,7 @@ def test_media_url_command_prints_output_path(monkeypatch, tmp_path):
         assert use_cloud_asr is True
         return RenderedOutput(primary_file=expected)
 
-    monkeypatch.setattr("video2text.app.cli.run_media_url_pipeline", fake_pipeline)
+    monkeypatch.setattr("transcriptkit.app.cli.run_media_url_pipeline", fake_pipeline)
 
     result = runner.invoke(
         app,
@@ -75,7 +75,7 @@ def test_podcast_url_command_prints_output_path(monkeypatch, tmp_path):
         assert use_cloud_asr is True
         return RenderedOutput(primary_file=expected)
 
-    monkeypatch.setattr("video2text.app.cli.run_podcast_url_pipeline", fake_pipeline)
+    monkeypatch.setattr("transcriptkit.app.cli.run_podcast_url_pipeline", fake_pipeline)
 
     result = runner.invoke(
         app,
@@ -95,7 +95,7 @@ def test_media_file_command_accepts_language_output(monkeypatch, tmp_path):
         assert use_cloud_asr is True
         return RenderedOutput(primary_file=expected, secondary_files=[zh_expected])
 
-    monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
+    monkeypatch.setattr("transcriptkit.app.cli.run_media_file_pipeline", fake_pipeline)
 
     result = runner.invoke(
         app,

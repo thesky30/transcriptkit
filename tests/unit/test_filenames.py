@@ -1,4 +1,4 @@
-from video2text.rendering.filenames import build_output_filename, slugify_title
+from transcriptkit.rendering.filenames import build_output_filename, slugify_title
 
 
 def test_slugify_title_removes_unsafe_ascii_characters():

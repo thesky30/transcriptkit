@@ -1,11 +1,11 @@
 import pytest
 
-from video2text.core.errors import MediaProcessingError
-from video2text.storage.tos_uploader import TosStorageUploader
+from transcriptkit.core.errors import MediaProcessingError
+from transcriptkit.storage.tos_uploader import TosStorageUploader
 
 
 class FakeSignedUrl:
-    signed_url = "https://bucket.tos-cn-beijing.volces.com/video2text/tmp/audio.mp3?signature=abc"
+    signed_url = "https://bucket.tos-cn-beijing.volces.com/transcriptkit/tmp/audio.mp3?signature=abc"
 
 
 class FakeTosClient:
@@ -50,13 +50,13 @@ def test_tos_storage_uploader_uploads_file_and_returns_signed_url(monkeypatch, t
     monkeypatch.setenv("TOS_ENDPOINT", "tos-cn-beijing.volces.com")
     monkeypatch.setenv("TOS_REGION", "cn-beijing")
     monkeypatch.setenv("TOS_BUCKET", "bucket")
-    monkeypatch.setenv("TOS_PREFIX", "video2text/tmp")
+    monkeypatch.setenv("TOS_PREFIX", "transcriptkit/tmp")
 
     uploaded = TosStorageUploader(client=client, expires_seconds=7200).upload_for_asr(audio)
 
     assert uploaded.url == FakeSignedUrl.signed_url
     assert uploaded.bucket == "bucket"
-    assert uploaded.object_key.startswith("video2text/tmp/")
+    assert uploaded.object_key.startswith("transcriptkit/tmp/")
     assert uploaded.object_key.endswith("/my-audio.mp3")
     assert client.uploads == [("bucket", uploaded.object_key, str(audio))]
     assert client.presigns[0][1:] == ("bucket", uploaded.object_key, 7200)

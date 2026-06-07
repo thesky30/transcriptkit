@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from video2text.core.models import Transcript
-from video2text.core.pipeline import run_podcast_url_pipeline
-from video2text.sources.podcast_links import ResolvedPodcastFeed
-from video2text.sources.podcast_rss import ResolvedPodcastEpisode
-from video2text.sources.url_downloader import DownloadedMedia
+from transcriptkit.core.models import Transcript
+from transcriptkit.core.pipeline import run_podcast_url_pipeline
+from transcriptkit.sources.podcast_links import ResolvedPodcastFeed
+from transcriptkit.sources.podcast_rss import ResolvedPodcastEpisode
+from transcriptkit.sources.url_downloader import DownloadedMedia
 
 
 class FakeResolver:
@@ -61,7 +61,7 @@ class FakeUrlTranscriber:
 
 class FakeStructurer:
     def structure(self, **kwargs):
-        from video2text.structuring.non_earnings import build_non_earnings_document
+        from transcriptkit.structuring.non_earnings import build_non_earnings_document
 
         return build_non_earnings_document(**kwargs)
 
@@ -71,7 +71,7 @@ def test_run_podcast_url_pipeline_resolves_downloads_and_renders_metadata(tmp_pa
     output_dir = tmp_path / "out"
     downloader = FakeDownloader(media_path)
 
-    monkeypatch.setattr("video2text.core.pipeline.probe_duration", lambda path: 120.0)
+    monkeypatch.setattr("transcriptkit.core.pipeline.probe_duration", lambda path: 120.0)
 
     def fake_normalize_audio(input_path, work_dir):
         audio = work_dir / "episode-one.normalized.mp3"
@@ -79,7 +79,7 @@ def test_run_podcast_url_pipeline_resolves_downloads_and_renders_metadata(tmp_pa
         audio.write_bytes(b"audio")
         return audio
 
-    monkeypatch.setattr("video2text.core.pipeline.normalize_audio", fake_normalize_audio)
+    monkeypatch.setattr("transcriptkit.core.pipeline.normalize_audio", fake_normalize_audio)
 
     output = run_podcast_url_pipeline(
         "https://example.com/feed.xml",
@@ -101,7 +101,7 @@ def test_run_podcast_url_pipeline_accepts_platform_page_url(tmp_path, monkeypatc
     media_path = tmp_path / "downloads" / "episode-one.mp3"
     output_dir = tmp_path / "out"
 
-    monkeypatch.setattr("video2text.core.pipeline.probe_duration", lambda path: 120.0)
+    monkeypatch.setattr("transcriptkit.core.pipeline.probe_duration", lambda path: 120.0)
 
     def fake_normalize_audio(input_path, work_dir):
         audio = work_dir / "episode-one.normalized.mp3"
@@ -109,7 +109,7 @@ def test_run_podcast_url_pipeline_accepts_platform_page_url(tmp_path, monkeypatc
         audio.write_bytes(b"audio")
         return audio
 
-    monkeypatch.setattr("video2text.core.pipeline.normalize_audio", fake_normalize_audio)
+    monkeypatch.setattr("transcriptkit.core.pipeline.normalize_audio", fake_normalize_audio)
 
     output = run_podcast_url_pipeline(
         "https://podcasts.apple.com/us/podcast/example/id123456789",

@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from video2text.core.models import MediaMetadata, NonEarningsDocument, SummaryNotes, Transcript
-from video2text.rendering.markdown import render_non_earnings_markdown
-from video2text.structuring.non_earnings import build_non_earnings_document
+from transcriptkit.core.models import MediaMetadata, NonEarningsDocument, SummaryNotes, Transcript
+from transcriptkit.rendering.markdown import render_non_earnings_markdown
+from transcriptkit.structuring.non_earnings import build_non_earnings_document
 
 
 def test_render_non_earnings_markdown_contains_required_sections():

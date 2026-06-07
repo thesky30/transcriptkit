@@ -1,7 +1,7 @@
 import pytest
 
-from video2text.core.errors import MediaProcessingError
-from video2text.sources.podcast_rss import (
+from transcriptkit.core.errors import MediaProcessingError
+from transcriptkit.sources.podcast_rss import (
     HttpEnclosureDownloader,
     PodcastRssResolver,
     ResolvedPodcastEpisode,

@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from video2text.core.models import Transcript
-from video2text.structuring.non_earnings import build_non_earnings_document
+from transcriptkit.core.models import Transcript
+from transcriptkit.structuring.non_earnings import build_non_earnings_document
 
 
 def test_build_non_earnings_document_creates_chapters_and_timestamps():

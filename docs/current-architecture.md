@@ -4,7 +4,7 @@ Status: Current as of the `65519fa` implementation line.
 
 ## Overview
 
-Video2Text is a modular Python CLI. It converts media inputs into structured Markdown transcript reports.
+TranscriptKit is a modular Python CLI. It converts media inputs into structured Markdown transcript reports.
 
 The current default provider stack is:
 
@@ -66,7 +66,7 @@ Podcast RSS often already provides a public audio URL, so it usually skips local
 ## Module Boundaries
 
 ```text
-src/video2text/
+src/transcriptkit/
   app/
     cli.py                      CLI commands and error display
   core/
@@ -117,7 +117,7 @@ TOS_BUCKET
 Optional:
 
 ```text
-TOS_PREFIX=video2text/tmp
+TOS_PREFIX=transcriptkit/tmp
 TOS_SIGNED_URL_EXPIRES_SECONDS=7200
 VOLCENGINE_ASR_APP_KEY
 VOLCENGINE_ASR_ACCESS_KEY

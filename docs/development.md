@@ -81,9 +81,9 @@ The unit tests use fake clients and must not call real Volcengine, TOS, DeepSeek
 With real cloud credentials:
 
 ```bash
-video2text podcast-url "https://example.com/feed.xml" --output-dir output
-video2text media-file "sample.mp4" --output-dir output
-video2text media-url "https://www.youtube.com/watch?v=..." --output-dir output
+transcriptkit podcast-url "https://example.com/feed.xml" --output-dir output
+transcriptkit media-file "sample.mp4" --output-dir output
+transcriptkit media-url "https://www.youtube.com/watch?v=..." --output-dir output
 ```
 
 Check:
@@ -99,15 +99,15 @@ Check:
 The TOS uploader uses:
 
 ```text
-TOS_PREFIX=video2text/tmp
+TOS_PREFIX=transcriptkit/tmp
 TOS_SIGNED_URL_EXPIRES_SECONDS=7200
 ```
 
 Recommended bucket setup:
 
 - Keep the bucket private.
-- Allow the project credentials to put, get/sign, and delete only under `video2text/tmp/`.
-- Configure lifecycle cleanup for `video2text/tmp/` in case best-effort deletion fails.
+- Allow the project credentials to put, get/sign, and delete only under `transcriptkit/tmp/`.
+- Configure lifecycle cleanup for `transcriptkit/tmp/` in case best-effort deletion fails.
 
 ## Cross-Platform Notes
 

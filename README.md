@@ -1,6 +1,6 @@
-# Video2Text
+# TranscriptKit
 
-Video2Text converts podcasts, videos, and local audio/video files into structured Markdown transcript reports.
+TranscriptKit converts podcasts, videos, and local audio/video files into structured Markdown transcript reports.
 
 Current default cloud pipeline:
 
@@ -36,7 +36,7 @@ Podcast RSS inputs can usually go directly to ASR because RSS `enclosure` URLs a
 
 Optional:
 
-- `TOS_PREFIX`, defaults to `video2text/tmp`
+- `TOS_PREFIX`, defaults to `transcriptkit/tmp`
 - `TOS_SIGNED_URL_EXPIRES_SECONDS`, defaults to `7200`
 - Legacy Volcengine ASR auth: `VOLCENGINE_ASR_APP_KEY` plus `VOLCENGINE_ASR_ACCESS_KEY`
 
@@ -80,10 +80,10 @@ $env:TOS_ENDPOINT="tos-cn-beijing.volces.com"
 $env:TOS_REGION="cn-beijing"
 $env:TOS_BUCKET="your-bucket"
 
-video2text media-file "path\to\audio-or-video.mp4" --output-dir output
-video2text media-url "https://www.bilibili.com/video/..." --output-dir output
-video2text podcast-url "https://example.com/feed.xml" --output-dir output
-video2text podcast-url "https://podcasts.apple.com/us/podcast/example/id123456789" --output-dir output
+transcriptkit media-file "path\to\audio-or-video.mp4" --output-dir output
+transcriptkit media-url "https://www.bilibili.com/video/..." --output-dir output
+transcriptkit podcast-url "https://example.com/feed.xml" --output-dir output
+transcriptkit podcast-url "https://podcasts.apple.com/us/podcast/example/id123456789" --output-dir output
 ```
 
 macOS/Linux:
@@ -97,17 +97,17 @@ export TOS_ENDPOINT="tos-cn-beijing.volces.com"
 export TOS_REGION="cn-beijing"
 export TOS_BUCKET="your-bucket"
 
-video2text media-file "/path/to/audio-or-video.mp4" --output-dir output
-video2text media-url "https://www.youtube.com/watch?v=..." --output-dir output
-video2text podcast-url "https://example.com/feed.xml" --output-dir output
+transcriptkit media-file "/path/to/audio-or-video.mp4" --output-dir output
+transcriptkit media-url "https://www.youtube.com/watch?v=..." --output-dir output
+transcriptkit podcast-url "https://example.com/feed.xml" --output-dir output
 ```
 
 Language output:
 
 ```bash
-video2text media-file sample.mp4 --output-dir output --language-output original
-video2text media-file sample.mp4 --output-dir output --language-output zh
-video2text media-file sample.mp4 --output-dir output --language-output both
+transcriptkit media-file sample.mp4 --output-dir output --language-output original
+transcriptkit media-file sample.mp4 --output-dir output --language-output zh
+transcriptkit media-file sample.mp4 --output-dir output --language-output both
 ```
 
 `both` writes separate files such as:

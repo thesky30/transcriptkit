@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from video2text.core.errors import TranscriptionError
-from video2text.transcription.volcengine_asr import (
+from transcriptkit.core.errors import TranscriptionError
+from transcriptkit.transcription.volcengine_asr import (
     HttpJsonResponse,
     VolcengineSeedAsrTranscriber,
 )

@@ -1,7 +1,7 @@
 import pytest
 
-from video2text.core.errors import TranslationError
-from video2text.translation.openai_translator import OpenAIChineseTranslator
+from transcriptkit.core.errors import TranslationError
+from transcriptkit.translation.openai_translator import OpenAIChineseTranslator
 
 
 class FakeResponses:

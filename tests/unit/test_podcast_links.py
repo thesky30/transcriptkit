@@ -1,7 +1,7 @@
 import pytest
 
-from video2text.core.errors import MediaProcessingError
-from video2text.sources.podcast_links import PodcastLinkResolver
+from transcriptkit.core.errors import MediaProcessingError
+from transcriptkit.sources.podcast_links import PodcastLinkResolver
 
 
 def test_podcast_link_resolver_resolves_apple_podcasts_url_to_feed_url():

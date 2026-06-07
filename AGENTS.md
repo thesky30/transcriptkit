@@ -4,7 +4,7 @@ This file is the collaboration contract for agents and developers working in thi
 
 ## Project State
 
-Video2Text is a Python CLI project. The current product path is:
+TranscriptKit is a Python CLI project. The current product path is:
 
 ```text
 media-file / media-url / podcast-url
@@ -79,7 +79,7 @@ DEEPSEEK_BASE_URL
   - `transcription/` turns audio URLs/files into `Transcript`.
   - `structuring/` turns transcripts into structured documents.
   - `rendering/` writes Markdown.
-- Use typed domain errors from `video2text.core.errors` with recovery hints.
+- Use typed domain errors from `transcriptkit.core.errors` with recovery hints.
 - Keep tests deterministic with fake clients and monkeypatches.
 - Do not make real network calls in unit tests.
 - For new provider integrations, add an injectable client or callable so tests can run offline.

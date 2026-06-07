@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from video2text.core.models import Transcript
-from video2text.core.pipeline import run_media_url_pipeline
-from video2text.sources.url_downloader import DownloadedMedia
+from transcriptkit.core.models import Transcript
+from transcriptkit.core.pipeline import run_media_url_pipeline
+from transcriptkit.sources.url_downloader import DownloadedMedia
 
 
 class FakeDownloader:
@@ -56,7 +56,7 @@ class FakeUrlTranscriber:
 
 class FakeStructurer:
     def structure(self, **kwargs):
-        from video2text.structuring.non_earnings import build_non_earnings_document
+        from transcriptkit.structuring.non_earnings import build_non_earnings_document
 
         return build_non_earnings_document(**kwargs)
 
@@ -94,14 +94,14 @@ def test_run_media_url_pipeline_downloads_then_runs_media_file_pipeline(tmp_path
         assert storage_uploader is None
         assert url_transcriber is None
         assert structurer is None
-        from video2text.core.models import RenderedOutput
+        from transcriptkit.core.models import RenderedOutput
 
         output = output_dir / "sample.en.md"
         output_dir.mkdir(parents=True, exist_ok=True)
         output.write_text("# sample\n", encoding="utf-8")
         return RenderedOutput(primary_file=output)
 
-    monkeypatch.setattr("video2text.core.pipeline.run_media_file_pipeline", fake_media_file_pipeline)
+    monkeypatch.setattr("transcriptkit.core.pipeline.run_media_file_pipeline", fake_media_file_pipeline)
 
     output = run_media_url_pipeline(
         "https://example.com/watch",
@@ -119,7 +119,7 @@ def test_run_media_url_pipeline_uses_download_metadata_in_markdown(tmp_path, mon
     output_dir = tmp_path / "out"
     downloader = FakeDownloader(downloaded_media, title="Video Title")
 
-    monkeypatch.setattr("video2text.core.pipeline.probe_duration", lambda path: 60.0)
+    monkeypatch.setattr("transcriptkit.core.pipeline.probe_duration", lambda path: 60.0)
 
     def fake_normalize_audio(input_path, work_dir):
         audio = work_dir / "downloaded.normalized.mp3"
@@ -127,7 +127,7 @@ def test_run_media_url_pipeline_uses_download_metadata_in_markdown(tmp_path, mon
         audio.write_bytes(b"audio")
         return audio
 
-    monkeypatch.setattr("video2text.core.pipeline.normalize_audio", fake_normalize_audio)
+    monkeypatch.setattr("transcriptkit.core.pipeline.normalize_audio", fake_normalize_audio)
 
     output = run_media_url_pipeline(
         "https://example.com/watch",
@@ -150,7 +150,7 @@ def test_run_media_url_pipeline_can_use_cloud_asr_after_download(tmp_path, monke
     uploader = FakeUploader()
     url_transcriber = FakeUrlTranscriber()
 
-    monkeypatch.setattr("video2text.core.pipeline.probe_duration", lambda path: 60.0)
+    monkeypatch.setattr("transcriptkit.core.pipeline.probe_duration", lambda path: 60.0)
 
     def fake_normalize_audio(input_path, work_dir):
         audio = work_dir / "downloaded.normalized.mp3"
@@ -158,7 +158,7 @@ def test_run_media_url_pipeline_can_use_cloud_asr_after_download(tmp_path, monke
         audio.write_bytes(b"audio")
         return audio
 
-    monkeypatch.setattr("video2text.core.pipeline.normalize_audio", fake_normalize_audio)
+    monkeypatch.setattr("transcriptkit.core.pipeline.normalize_audio", fake_normalize_audio)
 
     output = run_media_url_pipeline(
         "https://example.com/watch",

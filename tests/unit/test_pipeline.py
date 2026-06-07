@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from video2text.core.errors import MediaProcessingError
-from video2text.core.models import Transcript
-from video2text.core.pipeline import run_media_file_pipeline
+from transcriptkit.core.errors import MediaProcessingError
+from transcriptkit.core.models import Transcript
+from transcriptkit.core.pipeline import run_media_file_pipeline
 
 
 class FakeTranscriber:
@@ -46,7 +46,7 @@ class FakeUploader:
 
 class FakeStructurer:
     def structure(self, **kwargs):
-        from video2text.structuring.non_earnings import build_non_earnings_document
+        from transcriptkit.structuring.non_earnings import build_non_earnings_document
 
         return build_non_earnings_document(**kwargs)
 
@@ -57,7 +57,7 @@ def test_run_media_file_pipeline_writes_markdown(tmp_path, monkeypatch):
     output_dir = tmp_path / "out"
     fake_transcriber = FakeTranscriber()
 
-    monkeypatch.setattr("video2text.core.pipeline.probe_duration", lambda path: 60.0)
+    monkeypatch.setattr("transcriptkit.core.pipeline.probe_duration", lambda path: 60.0)
 
     def fake_normalize_audio(input_path, work_dir):
         assert input_path == media.resolve()
@@ -67,7 +67,7 @@ def test_run_media_file_pipeline_writes_markdown(tmp_path, monkeypatch):
         audio.write_bytes(b"audio")
         return audio
 
-    monkeypatch.setattr("video2text.core.pipeline.normalize_audio", fake_normalize_audio)
+    monkeypatch.setattr("transcriptkit.core.pipeline.normalize_audio", fake_normalize_audio)
 
     output = run_media_file_pipeline(media, output_dir, transcriber=fake_transcriber)
 
@@ -86,7 +86,7 @@ def test_run_media_file_pipeline_can_write_both_original_and_chinese_outputs(tmp
         def translate_markdown(self, markdown: str) -> str:
             return "# 我的视频\n\n中文版本。\n"
 
-    monkeypatch.setattr("video2text.core.pipeline.probe_duration", lambda path: 60.0)
+    monkeypatch.setattr("transcriptkit.core.pipeline.probe_duration", lambda path: 60.0)
 
     def fake_normalize_audio(input_path, work_dir):
         audio = work_dir / "my-video.normalized.mp3"
@@ -94,7 +94,7 @@ def test_run_media_file_pipeline_can_write_both_original_and_chinese_outputs(tmp
         audio.write_bytes(b"audio")
         return audio
 
-    monkeypatch.setattr("video2text.core.pipeline.normalize_audio", fake_normalize_audio)
+    monkeypatch.setattr("transcriptkit.core.pipeline.normalize_audio", fake_normalize_audio)
 
     output = run_media_file_pipeline(
         media,
@@ -121,7 +121,7 @@ def test_run_media_file_pipeline_can_use_cloud_asr_with_uploaded_audio(tmp_path,
     uploader = FakeUploader()
     url_transcriber = FakeUrlTranscriber()
 
-    monkeypatch.setattr("video2text.core.pipeline.probe_duration", lambda path: 60.0)
+    monkeypatch.setattr("transcriptkit.core.pipeline.probe_duration", lambda path: 60.0)
 
     def fake_normalize_audio(input_path, work_dir):
         audio = work_dir / "my-video.normalized.mp3"
@@ -129,7 +129,7 @@ def test_run_media_file_pipeline_can_use_cloud_asr_with_uploaded_audio(tmp_path,
         audio.write_bytes(b"audio")
         return audio
 
-    monkeypatch.setattr("video2text.core.pipeline.normalize_audio", fake_normalize_audio)
+    monkeypatch.setattr("transcriptkit.core.pipeline.normalize_audio", fake_normalize_audio)
 
     output = run_media_file_pipeline(
         media,

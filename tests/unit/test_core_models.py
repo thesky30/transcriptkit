@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from video2text.core.enums import InputType, LanguageOption, SourceMode
-from video2text.core.errors import RecoveryHint, Video2TextError
-from video2text.core.models import MediaInput, MediaMetadata, Transcript
+from transcriptkit.core.enums import InputType, LanguageOption, SourceMode
+from transcriptkit.core.errors import RecoveryHint, TranscriptKitError
+from transcriptkit.core.models import MediaInput, MediaMetadata, Transcript
 
 
 def test_media_input_defaults_to_non_earnings_file():
@@ -28,8 +28,8 @@ def test_transcript_stores_text_and_language():
     assert transcript.language == "en"
 
 
-def test_video2text_error_keeps_recovery_hint():
-    err = Video2TextError(
+def test_transcriptkit_error_keeps_recovery_hint():
+    err = TranscriptKitError(
         "Problem",
         recovery=RecoveryHint(message="Try another file.", action="choose_file"),
     )

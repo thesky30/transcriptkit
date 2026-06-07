@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from video2text.core.enums import LanguageOption
-from video2text.core.models import Transcript
-from video2text.core.outputs import write_non_earnings_outputs
-from video2text.structuring.non_earnings import build_non_earnings_document
+from transcriptkit.core.enums import LanguageOption
+from transcriptkit.core.models import Transcript
+from transcriptkit.core.outputs import write_non_earnings_outputs
+from transcriptkit.structuring.non_earnings import build_non_earnings_document
 
 
 class FakeTranslator:
