@@ -1,5 +1,9 @@
 # Video2Text Code Architecture Design
 
+> Historical note: this document is an early architecture draft. The current implementation
+> contract is documented in `docs/current-architecture.md`. In particular, the PDF/earnings-call
+> path described below is not the active product path.
+
 Date: 2026-06-07
 Status: Draft for user review
 Related spec: `docs/superpowers/specs/2026-06-07-video2text-design.md`
@@ -491,4 +495,3 @@ This order gives an early working path for the sample Earnings Call PDF while ke
 - Which LLM provider and prompt format to use for structuring.
 - Whether the first user interface should be CLI-only or include a local web app.
 - Whether to keep downloaded media by default or clean it after output generation.
-

@@ -1,5 +1,9 @@
 # Video2Text Product Design
 
+> Historical note: this document is an early product draft. The current implementation contract
+> is documented in `docs/current-architecture.md`. The active product path focuses on audio,
+> video, podcast inputs, Volcengine ASR, DeepSeek structuring, and Markdown output.
+
 Date: 2026-06-07
 Status: Draft for user review
 
@@ -374,4 +378,3 @@ Xiaoyuzhou via RSSHub and Spotify RSS matching are important but can be implemen
 - Whether to export only Markdown in the first version or include PDF/DOCX export.
 - Whether the first UI should be a CLI, local web app, or simple desktop-friendly web interface.
 - Whether earnings call transcript webpages should be supported in the first release or after PDF support.
-
