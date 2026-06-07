@@ -5,6 +5,7 @@ from video2text.media.ffmpeg import probe_duration
 from video2text.media.normalizer import normalize_audio
 from video2text.rendering.filenames import build_output_filename
 from video2text.rendering.markdown import render_non_earnings_markdown
+from video2text.sources.url_downloader import MediaDownloader, YtDlpMediaDownloader
 from video2text.structuring.non_earnings import build_non_earnings_document
 from video2text.transcription.base import Transcriber
 from video2text.transcription.openai_transcriber import OpenAITranscriber
@@ -50,3 +51,16 @@ def run_media_file_pipeline(
     )
     output_path.write_text(rendered, encoding="utf-8")
     return output_path
+
+
+def run_media_url_pipeline(
+    url: str,
+    output_dir: Path,
+    *,
+    downloader: MediaDownloader | None = None,
+    transcriber: Transcriber | None = None,
+) -> Path:
+    output_dir = output_dir.expanduser().resolve()
+    downloaded = (downloader or YtDlpMediaDownloader()).download(url, output_dir / "_downloads")
+    media_path = downloaded.path if hasattr(downloaded, "path") else Path(downloaded)
+    return run_media_file_pipeline(media_path, output_dir, transcriber=transcriber)

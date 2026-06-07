@@ -2,13 +2,14 @@
 
 Video2Text converts local audio and video files into structured transcript reports.
 
-Phase 1 supports local media files and renders Non-Earnings Call Markdown.
+Phase 1 supports local media files and media URLs, then renders Non-Earnings Call Markdown.
 
 ## Requirements
 
 - Python 3.11+
 - ffmpeg and ffprobe on PATH
 - `OPENAI_API_KEY` for live transcription
+- yt-dlp is installed with the Python package and powers media URL downloads
 
 On macOS:
 
@@ -23,10 +24,14 @@ On Windows, install ffmpeg and make sure `ffmpeg` and `ffprobe` are available in
 ```powershell
 python -m pip install -e ".[dev]"
 video2text media-file "path\to\audio-or-video.mp4" --output-dir output
+video2text media-url "https://www.youtube.com/watch?v=..." --output-dir output
 ```
 
 The output is a Markdown file that includes cover metadata, a combined summary/notes section,
 chapter-level timestamps, and the complete transcript.
+
+`media-url` uses yt-dlp, so it can support many public audio/video sites, including YouTube
+and Bilibili when the link is accessible from the current network environment.
 
 ## Development
 

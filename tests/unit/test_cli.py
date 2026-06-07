@@ -39,3 +39,22 @@ def test_media_file_command_prints_recovery_hint(monkeypatch):
     assert result.exit_code == 1
     assert "Error: Media file does not exist." in result.stderr
     assert "Hint: Choose an existing audio or video file." in result.stderr
+
+
+def test_media_url_command_prints_output_path(monkeypatch, tmp_path):
+    expected = tmp_path / "out" / "sample.en.md"
+
+    def fake_pipeline(url, output_dir):
+        assert url == "https://example.com/watch"
+        assert output_dir == tmp_path / "out"
+        return expected
+
+    monkeypatch.setattr("video2text.app.cli.run_media_url_pipeline", fake_pipeline)
+
+    result = runner.invoke(
+        app,
+        ["media-url", "https://example.com/watch", "--output-dir", str(tmp_path / "out")],
+    )
+
+    assert result.exit_code == 0
+    assert str(expected) in result.stdout
