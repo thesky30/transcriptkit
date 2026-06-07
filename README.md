@@ -45,6 +45,12 @@ Required cloud credentials:
 
 - `VOLCENGINE_ASR_API_KEY`, or legacy `VOLCENGINE_ASR_APP_KEY` plus `VOLCENGINE_ASR_ACCESS_KEY`
 - `DEEPSEEK_API_KEY`
+- For local files and downloaded videos: `TOS_ACCESS_KEY`, `TOS_SECRET_KEY`, `TOS_ENDPOINT`,
+  `TOS_REGION`, `TOS_BUCKET`
+
+`media-file` and `media-url` normalize audio locally, upload the normalized audio to TOS,
+generate a temporary signed download URL, submit that URL to Volcengine ASR, and then delete the
+temporary object after the ASR request has been submitted and queried.
 
 `--language-output` can be `original`, `zh`, or `both`. Chinese output is written as a separate
 `.zh.md` file.

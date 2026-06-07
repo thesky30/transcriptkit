@@ -9,6 +9,8 @@ from video2text.media.normalizer import normalize_audio
 from video2text.sources.podcast_links import PodcastLinkResolver
 from video2text.sources.podcast_rss import HttpEnclosureDownloader, PodcastRssResolver
 from video2text.sources.url_downloader import MediaDownloader, YtDlpMediaDownloader
+from video2text.storage.base import StorageUploader
+from video2text.storage.tos_uploader import TosStorageUploader
 from video2text.structuring.deepseek_structurer import DeepSeekNonEarningsStructurer
 from video2text.structuring.non_earnings import build_non_earnings_document
 from video2text.transcription.base import Transcriber
@@ -28,6 +30,10 @@ def run_media_file_pipeline(
     source_url: str | None = None,
     language_option: LanguageOption | str = LanguageOption.ORIGINAL,
     translator: Translator | None = None,
+    use_cloud_asr: bool = True,
+    storage_uploader: StorageUploader | None = None,
+    url_transcriber: object | None = None,
+    structurer: object | None = None,
 ) -> RenderedOutput:
     source_path = input_path.expanduser().resolve()
     if not source_path.exists():
@@ -49,6 +55,28 @@ def run_media_file_pipeline(
 
     duration_seconds = probe_duration(source_path)
     audio_path = normalize_audio(source_path, work_dir)
+    if use_cloud_asr and transcriber is None:
+        uploaded = (storage_uploader or TosStorageUploader()).upload_for_asr(audio_path)
+        try:
+            transcript = (url_transcriber or VolcengineSeedAsrTranscriber()).transcribe_url(uploaded.url)
+            document = (structurer or DeepSeekNonEarningsStructurer()).structure(
+                transcript=transcript,
+                input_path=source_path,
+                duration_seconds=duration_seconds,
+                title=source_title,
+                platform=source_platform,
+                source_type=source_type,
+                source_url=source_url,
+            )
+        finally:
+            uploaded.cleanup()
+        return write_non_earnings_outputs(
+            document,
+            output_dir,
+            language_option=language_option,
+            translator=translator,
+        )
+
     transcript = (transcriber or OpenAITranscriber()).transcribe(audio_path)
     document = build_non_earnings_document(
         transcript=transcript,
@@ -75,6 +103,10 @@ def run_media_url_pipeline(
     transcriber: Transcriber | None = None,
     language_option: LanguageOption | str = LanguageOption.ORIGINAL,
     translator: Translator | None = None,
+    use_cloud_asr: bool = True,
+    storage_uploader: StorageUploader | None = None,
+    url_transcriber: object | None = None,
+    structurer: object | None = None,
 ) -> RenderedOutput:
     output_dir = output_dir.expanduser().resolve()
     downloaded = (downloader or YtDlpMediaDownloader()).download(url, output_dir / "_downloads")
@@ -89,6 +121,10 @@ def run_media_url_pipeline(
         source_url=getattr(downloaded, "source_url", None) or url,
         language_option=language_option,
         translator=translator,
+        use_cloud_asr=use_cloud_asr,
+        storage_uploader=storage_uploader,
+        url_transcriber=url_transcriber,
+        structurer=structurer,
     )
 
 

@@ -13,10 +13,11 @@ runner = CliRunner()
 def test_media_file_command_prints_output_path(monkeypatch, tmp_path):
     expected = tmp_path / "out" / "sample.en.md"
 
-    def fake_pipeline(path, output_dir, language_option="original"):
+    def fake_pipeline(path, output_dir, language_option="original", use_cloud_asr=True):
         assert path == Path("sample.mp4")
         assert output_dir == tmp_path / "out"
         assert language_option == "original"
+        assert use_cloud_asr is True
         return RenderedOutput(primary_file=expected)
 
     monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
@@ -28,7 +29,7 @@ def test_media_file_command_prints_output_path(monkeypatch, tmp_path):
 
 
 def test_media_file_command_prints_recovery_hint(monkeypatch):
-    def fake_pipeline(path, output_dir, language_option="original"):
+    def fake_pipeline(path, output_dir, language_option="original", use_cloud_asr=True):
         raise MediaProcessingError(
             "Media file does not exist.",
             recovery=RecoveryHint(message="Choose an existing audio or video file.", action="choose_file"),
@@ -46,10 +47,11 @@ def test_media_file_command_prints_recovery_hint(monkeypatch):
 def test_media_url_command_prints_output_path(monkeypatch, tmp_path):
     expected = tmp_path / "out" / "sample.en.md"
 
-    def fake_pipeline(url, output_dir, language_option="original"):
+    def fake_pipeline(url, output_dir, language_option="original", use_cloud_asr=True):
         assert url == "https://example.com/watch"
         assert output_dir == tmp_path / "out"
         assert language_option == "original"
+        assert use_cloud_asr is True
         return RenderedOutput(primary_file=expected)
 
     monkeypatch.setattr("video2text.app.cli.run_media_url_pipeline", fake_pipeline)
@@ -88,8 +90,9 @@ def test_media_file_command_accepts_language_output(monkeypatch, tmp_path):
     expected = tmp_path / "out" / "sample.en.md"
     zh_expected = tmp_path / "out" / "sample.zh.md"
 
-    def fake_pipeline(path, output_dir, language_option="original"):
+    def fake_pipeline(path, output_dir, language_option="original", use_cloud_asr=True):
         assert language_option == "both"
+        assert use_cloud_asr is True
         return RenderedOutput(primary_file=expected, secondary_files=[zh_expected])
 
     monkeypatch.setattr("video2text.app.cli.run_media_file_pipeline", fake_pipeline)
